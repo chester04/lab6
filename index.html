@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 8: Raspberry Pi vibe coding</title>
+<title>Lab 6: A Raspberry Pi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -219,28 +219,11 @@ footer { max-width: 76rem; margin: 0 auto; padding: 0 2rem 3rem; color: var(--mu
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 2rem; padding: 2.2rem 1.2rem; }
-  .shell { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 0 1.2rem 4rem; }
-  .hero { grid-template-columns: minmax(0, 1fr); }
+  .shell { grid-template-columns: 1fr; gap: 1.5rem; padding: 0 1.2rem 4rem; }
   .rail { position: static; }
   footer { padding: 0 1.2rem 3rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* ---------- lab 8 additions ---------- */
-.matrix i.u { background: #3D8BFF; box-shadow: 0 0 10px #3D8BFFaa; }
-.tablewrap { overflow-x: auto; margin: 0.8rem 0 1.4rem; max-width: 50rem; }
-table { border-collapse: collapse; width: 100%; min-width: 30rem; background: var(--surface); border-radius: 10px; overflow: hidden; }
-th, td { text-align: left; padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-thead th { background: var(--board); color: var(--board-ink); font-family: var(--display); font-weight: 500; }
-tbody th { font-weight: 700; white-space: nowrap; }
-tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-.ghost {
-  font: 700 0.95rem var(--body); cursor: pointer; margin-top: 0.6rem;
-  background: none; color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 0.45rem 0.9rem;
-}
-.ghost:hover { border-color: var(--muted); }
-.builder .fixed { color: var(--muted); font-size: 0.95rem; margin: 0.9rem 0 0; }
-.builder textarea.tall { min-height: 7rem; font-family: var(--mono); font-size: 0.9rem; }
 </style>
 </head>
 <body>
@@ -248,24 +231,29 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 <header class="hero">
   <div>
     <p class="course">Computer Science Orientation, Raspberry Pi + Sense HAT</p>
-    <h1>Lab 8: Raspberry Pi vibe coding</h1>
-    <p class="lede">In this lab, you will use AI to help you make a program for your Raspberry Pi and Sense HAT. Your program must <strong>react to something happening around it</strong>. For example, it could react to the room temperature or to you moving the Pi.</p>
-    <p class="lede">You do not need to know how to code everything yourself. You will explain your idea to an AI assistant, copy the code it gives you, and test it.</p>
+    <h1>Lab 6: A Raspberry Pi</h1>
+    <p class="lede">You’ll be using a tiny computer called a <strong>Raspberry Pi</strong>. Attached to the top of it is a <strong>Sense HAT</strong>: a board with a square grid of colored lights (the LED matrix) and sensors that can feel temperature, air pressure, humidity, and movement.</p>
+    <ul class="goals">
+      <li>Make the Pi say “Hello world” with its lights, then show a sensor reading</li>
+      <li>Play a Flappy Bird game that you control by blowing on the Pi</li>
+      <li>Use an AI assistant to change the game so you control it by moving the Pi</li>
+      <li>Answer 3 short questions</li>
+    </ul>
   </div>
 
-  <div class="hat" aria-label="Examples of pictures the 8 by 8 LED grid can show">
+  <div class="hat" aria-label="Preview of the Flappy Bird game on the 8 by 8 LED grid">
     <div class="matrix" id="matrix" aria-hidden="true"></div>
-    <p class="hat-status" id="hatStatus">Things your program could show on the LED board.</p>
+    <p class="hat-status">A preview of the game you’ll run in Part 3.</p>
   </div>
 </header>
 
 <div class="shell">
-  <nav class="rail" aria-label="Lab steps">
+  <nav class="rail" aria-label="Lab parts">
     <ol>
       <li><a href="#connect"><span>1. Connect to the Pi</span><span class="count"></span></a></li>
-      <li><a href="#idea"><span>2. Come up with a project</span><span class="count"></span></a></li>
-      <li><a href="#prompt"><span>3. Prompt the AI</span><span class="count"></span></a></li>
-      <li><a href="#run"><span>4. Run it</span><span class="count"></span></a></li>
+      <li><a href="#hello"><span>2. Say “Hello world”</span><span class="count"></span></a></li>
+      <li><a href="#flappy"><span>3. Play Flappy Bird</span><span class="count"></span></a></li>
+      <li><a href="#ai"><span>4. Fix it with AI</span><span class="count"></span></a></li>
       <li><a href="#submit"><span>5. Submit</span><span class="count"></span></a></li>
       <li><a href="#debug"><span>If SSH doesn’t work</span><span class="count"></span></a></li>
     </ol>
@@ -274,11 +262,10 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 
   <main>
 
-    <!-- ================= STEP 1 ================= -->
+    <!-- ================= PART 1 ================= -->
     <section id="connect">
-      <p class="part">Step 1</p>
-      <h2>Connect to the Pi</h2>
-      <p>These are the same steps we used last time.</p>
+      <p class="part">Part 1</p>
+      <h2>Set up and connect to the Raspberry Pi</h2>
       <p><strong>What is SSH?</strong> SSH stands for Secure Shell. It lets you control another computer by typing commands from your own computer.</p>
       <p>In this lab, you will use a laptop to connect to a Raspberry Pi. First you’ll plug everything together, then you’ll use the Pi’s number to connect to it remotely.</p>
       <p>In front of you there should be a school-issued laptop, an Ethernet cable, and a box labeled Canakit.</p>
@@ -308,7 +295,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
           <p>Open Chrome, Edge, or any browser on the laptop.</p></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Open this webpage on the laptop. That way you have everything you need on the laptop you will be using for the rest of class.</p></div></li>
+          <p>Open this webpage on the laptop by typing <a href="https://chester04.github.io/lab6/">https://chester04.github.io/lab6/</a> into the browser. That way you have all the files you need on the laptop you will be using for the rest of class.</p></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
           <p>Open a terminal on the laptop:</p>
           <ol>
@@ -320,7 +307,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
           <p>Find the number on your Pi. It’s printed on top of the port where you plugged in the Ethernet cable. Type it here and the command below fills itself in.</p>
           <div class="pinum">
             <label for="pinum">Number on my Pi</label>
-            <input id="pinum" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 05">
+            <input id="pinum" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 7">
           </div>
           <div class="cmd"><code id="sshcmd">ssh -o ServerAliveInterval=20 csci1010@LAB[number on the pi].local</code><button class="copy" type="button" data-copy-el="sshcmd">Copy</button></div>
           <p>Type or paste that command into the terminal and press <kbd>Enter</kbd>. If it doesn’t work, see <a href="#debug">If SSH doesn’t work</a> at the end of this page.</p>
@@ -346,172 +333,169 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 
     </section>
 
-    <!-- ================= STEP 2 ================= -->
-    <section id="idea">
-      <p class="part">Step 2</p>
-      <h2>Come up with a project!</h2>
-      <p>Here’s a little more about what the Sense HAT on the Pi can do.</p>
-
-      <h3>What can it sense?</h3>
-      <div class="tablewrap"><table>
-        <thead><tr><th scope="col">Sensor</th><th scope="col">What it does</th><th scope="col">Example project</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Temperature</th><td>Measures temperature near the board</td><td>Change the lights based on temperature</td></tr>
-          <tr><th scope="row">Humidity</th><td>Measures moisture in the air</td><td>Display a humidity warning</td></tr>
-          <tr><th scope="row">Air pressure</th><td>Measures atmospheric pressure</td><td>Show changing pressure readings</td></tr>
-          <tr><th scope="row">Accelerometer</th><td>Detects movement and tilting</td><td>Control a game by tilting the Pi</td></tr>
-          <tr><th scope="row">Gyroscope</th><td>Measures how quickly the board rotates</td><td>Detect twisting or turning</td></tr>
-          <tr><th scope="row">Magnetometer</th><td>Detects magnetic fields and direction</td><td>Make a digital compass</td></tr>
-        </tbody>
-      </table></div>
-
-      <h3>What can it do?</h3>
-      <div class="tablewrap"><table>
-        <thead><tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">Example project</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">8×8 LED display</th><td>Shows 64 colored lights</td><td>Display faces, arrows, colors, or animations</td></tr>
-          <tr><th scope="row">Joystick</th><td>Detects up, down, left, right, and middle-button presses</td><td>Make a small game</td></tr>
-          <tr><th scope="row">Continuous display updates</th><td>Changes what appears on the LEDs while a program runs</td><td>Create an interactive animation</td></tr>
-        </tbody>
-      </table></div>
-
-      <div class="warn">
-        <p><strong>Do NOT ask AI to come up with the project idea.</strong> This should be the longest part of the lab. We want to teach you how to vibe code and use AI properly, not to skip using your own mind.</p>
-      </div>
+    <!-- ================= PART 2 ================= -->
+    <section id="hello">
+      <p class="part">Part 2</p>
+      <h2>Say “Hello world” on the LED board</h2>
+      <p>You will make the Pi scroll “Hello world!” across its lights, then show you the temperature, pressure, and humidity of the room.</p>
 
       <ol class="steps">
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Read the two tables and think about what you could build that uses the Sense HAT to interact with your environment.</p></div></li>
+          <p>Make a folder for your work. Type this and press <kbd>Enter</kbd>:</p>
+          <div class="cmd"><code>mkdir -p ~/projects</code><button class="copy" type="button" data-copy="mkdir -p ~/projects">Copy</button></div></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Before asking AI to write any code, answer these four questions. Your answers stay on this laptop.</p>
-
-          <div class="builder">
-            <h3>My project plan</h3>
-            <label for="q-build">1. What do you want to build?
-              <span class="hint">Write one sentence describing your idea.</span></label>
-            <textarea id="q-build" data-save></textarea>
-            <label for="q-sense">2. What will your program respond to?
-              <span class="hint">Examples: temperature, humidity, movement, joystick presses, magnetic field.</span></label>
-            <textarea id="q-sense" data-save></textarea>
-            <label for="q-do">3. What should happen when it responds?
-              <span class="hint">Examples: change the lights, display a message, play a game, or show an animation.</span></label>
-            <textarea id="q-do" data-save></textarea>
-            <label for="q-extra">4. What would make your project more interesting?
-              <span class="hint">Think of one extra feature you might want to add later. It’s OK if you don’t have time for it.</span></label>
-            <textarea id="q-extra" data-save></textarea>
-          </div></div></li>
-      </ol>
-    </section>
-
-    <!-- ================= STEP 3 ================= -->
-    <section id="prompt">
-      <p class="part">Step 3</p>
-      <h2>Prompt the AI</h2>
-      <p>There are a few ways to prompt an AI. One of them is <strong>persona prompting</strong>: you give the AI a character, job title, or area of expertise before you give it a task.</p>
-      <p>This helps prime the model to draw from a specific part of its training data. It steers the tone, vocabulary, depth, and perspective of the answer to better match that role.</p>
-      <div class="note">
-        <p><strong>For example:</strong> if you are writing a food blog post, you can start your prompt with “You are a Michelin star food critic” to get a better, more nuanced response.</p>
-      </div>
-      <p>How do you think you can use this kind of prompting for your project?</p>
-
-      <ol class="steps">
+          <p>Go into that folder:</p>
+          <div class="cmd"><code>cd ~/projects</code><button class="copy" type="button" data-copy="cd ~/projects">Copy</button></div></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Open an AI assistant in a new browser tab on your laptop.</p></div></li>
+          <p>Open a text editor called Nano. This is where you type code to make the Pi do what you want.</p>
+          <div class="cmd"><code>nano hello_world.py</code><button class="copy" type="button" data-copy="nano hello_world.py">Copy</button></div></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Write your prompt. Come up with a role for the AI, describe the project you want to make, and say what should show on the LED board.</p>
-
-          <div class="builder">
-            <h3>My prompt</h3>
-            <label for="p-role">Give the AI a role
-              <span class="hint">Who would be really good at building this? Start with “You are…”</span></label>
-            <textarea id="p-role" data-save></textarea>
-            <label for="p-proj">Describe the project you want to make
-              <span class="hint">What it is, what it responds to, and what should happen. Use your plan from Step 2.</span></label>
-            <textarea id="p-proj" data-save style="min-height: 8rem"></textarea>
-            <button class="ghost" type="button" id="usePlan">Start from my Step 2 answers</button><span class="msg" id="msgPlan" role="status"></span>
-            <label for="p-led">Say what should show on the LED board
-              <span class="hint">You want to see your output on the Pi, not only in the terminal. This also helps a lot with debugging.</span></label>
-            <textarea id="p-led" data-save></textarea>
-            <p class="fixed">This line is added to the end for you: “Please give me the complete code as one Python (.py) file.”</p>
-            <button class="act" type="button" id="copyPrompt1">Copy my prompt</button><span class="msg" id="msg1" role="status"></span>
-          </div></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Paste the prompt into the AI assistant and send it.</p></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Copy the code from the AI’s answer. Use the copy button on the code box in its answer, so you get only the Python code and none of the explanation around it.</p></div></li>
-      </ol>
-    </section>
-
-    <!-- ================= STEP 4 ================= -->
-    <section id="run">
-      <p class="part">Step 4</p>
-      <h2>Run it</h2>
-      <p>Now paste and run the code. Before break, we made the folder <code>projects</code> with the files <code>hello_world.py</code>, <code>flappy_bird.py</code> and <code>flappy_bird_accl.py</code> (or something similar).</p>
-
-      <ol class="steps">
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Check where you are in the terminal. <code>pwd</code> stands for “print working directory.”</p>
-          <div class="cmd"><code>pwd</code><button class="copy" type="button" data-copy="pwd">Copy</button></div>
-          <p>You should see <code>/home/csci1010/projects</code>.</p></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>If you see it, great! If not, run this to get to the right place:</p>
-          <div class="cmd"><code>cd ~/projects</code><button class="copy" type="button" data-copy="cd ~/projects">Copy</button></div>
-          <p>If it says there is no such folder, run <code>mkdir -p ~/projects</code> first, then try again.</p></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Make a new file for this lab:</p>
-          <div class="cmd"><code>nano lab8.py</code><button class="copy" type="button" data-copy="nano lab8.py">Copy</button></div></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Paste your code into Nano:</p>
+          <p>Copy the Hello World code:</p>
+          <div class="codefile" data-src="src-hello" data-name="hello_world.py"></div></div></li>
+        <li id="paste-steps"><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Paste the code into Nano:</p>
           <ol>
             <li>Click inside the Nano editor.</li>
             <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>, or right-click and choose Paste if that option is there.</li>
             <li>Check that the code appears in the editor.</li>
           </ol>
           <div class="warn"><p><strong>Don’t press plain Ctrl + V.</strong> In Nano that shortcut can do something different depending on your terminal.</p></div></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+        <li id="save-steps"><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
           <p>Save the code so you can run it:</p>
           <ol>
             <li>Press <kbd>Ctrl</kbd> + <kbd>O</kbd> (the letter O, not zero).</li>
-            <li>Nano shows the filename at the bottom. It should say <code>lab8.py</code>.</li>
+            <li>Nano shows the filename at the bottom. It should say <code>hello_world.py</code>.</li>
             <li>Press <kbd>Enter</kbd> to confirm the filename.</li>
             <li>Press <kbd>Ctrl</kbd> + <kbd>X</kbd> to exit Nano.</li>
           </ol></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Now the fun part. Run your code:</p>
-          <div class="cmd"><code>python3 lab8.py</code><button class="copy" type="button" data-copy="python3 lab8.py">Copy</button></div>
-          <p>To stop it, click in the terminal and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p></div></li>
-        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Does it work how you expected? Are there any errors? If something is wrong, tell the AI what you are trying to do, what is happening now, and any error you got. Then paste, save, and run the new code again.</p>
-
-          <div class="builder">
-            <h3>Ask the AI to fix it</h3>
-            <label for="f-goal">What are you trying to do?</label>
-            <textarea id="f-goal" data-save></textarea>
-            <label for="f-now">What is happening right now?
-              <span class="hint">For example “the lights never change” or “it only works when I shake it really hard.”</span></label>
-            <textarea id="f-now" data-save></textarea>
-            <label for="f-err">Any error message?
-              <span class="hint">Copy it from the terminal and paste it here. Leave this empty if there wasn’t one.</span></label>
-            <textarea id="f-err" class="tall"></textarea>
-            <button class="act" type="button" id="copyPrompt2">Copy my fix prompt</button><span class="msg" id="msg2" role="status"></span>
-          </div>
-          <div class="note"><p><strong>Replacing the old code:</strong> open the file again with <code>nano lab8.py</code>, hold <kbd>Ctrl</kbd> + <kbd>K</kbd> until all the old lines are gone, then paste the new code and save.</p></div></div></li>
+          <p>Now the fun part. Run it:</p>
+          <div class="cmd"><code>python3 hello_world.py</code><button class="copy" type="button" data-copy="python3 hello_world.py">Copy</button></div>
+          <p>What do you see?</p></div></li>
       </ol>
+
+      <div class="note">
+        <p><strong>Want to customize it?</strong> Open the file again with <code>nano hello_world.py</code>. Change the words inside the quotation marks, or change <code>[0, 255, 0]</code> to <code>[255, 0, 0]</code> for red or <code>[0, 0, 255]</code> for blue. Save, then run it again with <code>python3 hello_world.py</code>.</p>
+      </div>
     </section>
 
-    <!-- ================= STEP 5 ================= -->
+    <!-- ================= PART 3 ================= -->
+    <section id="flappy">
+      <p class="part">Part 3</p>
+      <h2>Play Flappy Bird, controlled by your breath</h2>
+      <p>Now you will create another Python file. This time it’s a game.</p>
+      <div class="note">
+        <p><strong>How to play</strong></p>
+        <ul>
+          <li>The yellow light is your bird. The green lights are pipes that scroll in from the right, each with a gap you need to fly through.</li>
+          <li>Blow on the Sense HAT from 1 or 2 inches away. The bird goes up while you blow and sinks when you stop.</li>
+          <li>There is no game over. If you hit a pipe the bird turns red until you get out.</li>
+          <li>To stop the game, click in the terminal and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+        </ul>
+      </div>
+
+      <ol class="steps">
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Open a new file in Nano:</p>
+          <div class="cmd"><code>nano flappy_bird.py</code><button class="copy" type="button" data-copy="nano flappy_bird.py">Copy</button></div></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Copy the complete Flappy Bird code:</p>
+          <div class="codefile" data-src="src-flappy" data-name="flappy_bird.py"></div></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Go back to the terminal and paste it into Nano, the <a href="#paste-steps">same way as before</a> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>).</p></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Save and exit, the <a href="#save-steps">same way as before</a> (<kbd>Ctrl</kbd> + <kbd>O</kbd>, <kbd>Enter</kbd>, <kbd>Ctrl</kbd> + <kbd>X</kbd>).</p></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Now the more fun part. Run the game:</p>
+          <div class="cmd"><code>python3 flappy_bird.py</code><button class="copy" type="button" data-copy="python3 flappy_bird.py">Copy</button></div></div></li>
+      </ol>
+
+      <div class="note">
+        <p><strong>What did you notice?</strong> Was there a delay between blowing and the bird moving? The humidity sensor takes time to detect the moisture in your breath.</p>
+        <p>In Part 4, you will use an AI assistant to change the game so you control the bird by tilting the Raspberry Pi instead.</p>
+      </div>
+    </section>
+
+    <!-- ================= PART 4 ================= -->
+    <section id="ai">
+      <p class="part">Part 4</p>
+      <h2>Fix it with AI (vibe coding)</h2>
+      <p>You will ask an AI to change the game so it uses the Pi’s <strong>accelerometer</strong> instead of the humidity sensor. An accelerometer is a tiny sensor that feels movement, like the one in your phone that rotates the screen when you turn it.</p>
+      <p><strong>The goal:</strong> the bird goes up and down when you move the Pi.</p>
+      <p>You don’t need to understand every line of Python. You need to explain what you want, test the result, and ask the AI to fix anything that doesn’t work. The point is to see how cool a Raspberry Pi is, how strong generative AI can be (and where it’s weak), and how to prompt these models well.</p>
+
+      <ol class="steps">
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Open an AI assistant in a new browser tab on your laptop.</p></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Write your prompt in your own words. The boxes below follow the Prompt 1 format, and the game code gets attached to the end for you.</p>
+
+          <div class="builder">
+            <h3>Prompt 1: ask for the change</h3>
+            <label for="p-sit">Describe the situation
+              <span class="hint">What are you working with? The Raspberry Pi, the Sense HAT, the game, how it uses humidity right now.</span></label>
+            <textarea id="p-sit"></textarea>
+            <label for="p-out">Describe what you want instead
+              <span class="hint">Controlling the bird with the accelerometer. How should moving the Pi move the bird?</span></label>
+            <textarea id="p-out"></textarea>
+            <label for="p-exp">Ask the AI to explain what it did
+              <span class="hint">In a way that you will understand.</span></label>
+            <textarea id="p-exp"></textarea>
+            <p class="attached">The full <code>flappy_bird.py</code> code is added to the end automatically.</p>
+            <button class="act" type="button" id="copyPrompt1">Copy prompt with code</button><span class="msg" id="msg1" role="status"></span>
+          </div></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Paste the prompt into the AI assistant and send it. Read its explanation, then copy the complete code from its answer.</p></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Back in the terminal, make a new file for the AI’s version:</p>
+          <div class="cmd"><code>nano flappy_bird_accl.py</code><button class="copy" type="button" data-copy="nano flappy_bird_accl.py">Copy</button></div>
+          <p><a href="#paste-steps">Paste</a> the AI’s code in, then <a href="#save-steps">save and exit</a>.</p></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Run it!</p>
+          <div class="cmd"><code>python3 flappy_bird_accl.py</code><button class="copy" type="button" data-copy="python3 flappy_bird_accl.py">Copy</button></div></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>Move the Pi and see what happens.</p>
+          <div class="warn"><p><strong>Move it gently.</strong> It is still plugged in, so don’t yank the cables. Hold it by the edges instead of pressing on the LED board.</p></div>
+          <div class="note">
+            <p><strong>Is it working as expected?</strong></p>
+            <ul>
+              <li>Does tilting the Pi move the bird?</li>
+              <li>Does the bird move in the direction you expected?</li>
+              <li>Is the bird too sensitive, or do you have to tilt the Pi too far?</li>
+              <li>Does the game still behave like Flappy Bird?</li>
+            </ul>
+          </div></div></li>
+        <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
+          <p>If something doesn’t work or feels off, tell the AI and ask it to fix it. Then paste, save, and run the new code again. Repeat until you’re happy with it.</p>
+
+          <div class="builder">
+            <h3>Prompt 2: if something goes wrong or feels off</h3>
+            <p>Thanks! I ran the code and <span class="fill">(your words)</span>. Can you fix that? Please give me the complete updated code again.</p>
+            <label for="p-fix">What happened?
+              <span class="hint">An error message you copied from the terminal, or a problem you noticed, like “the bird moves too much” or “I have to shake it really hard.” You can also ask for it to be more or less sensitive.</span></label>
+            <input type="text" id="p-fix">
+            <button class="act" type="button" id="copyPrompt2">Copy prompt</button><span class="msg" id="msg2" role="status"></span>
+          </div></div></li>
+      </ol>
+
+      <div class="note">
+        <p><strong>AI isn’t perfect.</strong> If the first try doesn’t work, that’s normal. Vibe coding goes in rounds: describe what you want, test the code, notice what needs improving, and ask for changes. You don’t have to get everything right on the first try.</p>
+      </div>
+    </section>
+
+    <!-- ================= PART 5 ================= -->
     <section id="submit">
-      <p class="part">Step 5</p>
+      <p class="part">Part 5</p>
       <h2>Submit</h2>
       <ol class="steps">
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Open the submission form. <span id="formlink">Your instructor will share the link.</span></p></div></li>
+          <p>Open the <a href="https://docs.google.com/forms/d/e/1FAIpQLSeAshqoJU70IhjXo2EQl5Mw3u0mrZs_pWPXE2usGiqeilqEdg/viewform?usp=header" target="_blank" rel="noopener">submission form</a>.</p></div></li>
         <li><label class="tick"><input type="checkbox" aria-label="Step done"><span></span></label><div class="body">
-          <p>Answer these 3 questions on the form for credit:</p>
+          <p>Answer these 3 questions and send the form:</p>
           <ol class="questions">
-            <li>What was the project you made? What sensor did you use?</li>
-            <li>Did you use persona prompting? Did you notice any difference between persona prompting and non-persona prompting?</li>
-            <li>Can we share your project with some of the faculty in the department? (This does not affect your grade. We just want to show off to other professors.)</li>
+            <li>What does SSH let you do?</li>
+            <li>What did you change in the <code>flappy_bird.py</code> file? What did you prompt the AI? (at least 3 sentences)</li>
+            <li>Look up what a Raspberry Pi Sense HAT does. What else would you want to do with it? (at least one idea)</li>
           </ol></div></li>
       </ol>
     </section>
@@ -537,10 +521,192 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   </main>
 </div>
 
+<footer>
+  <p>The lab files are also on the <a href="https://github.com/pless/computerScienceOrientation/tree/main/lab4" target="_blank" rel="noopener">course GitHub page</a>.</p>
+</footer>
+
+<!-- ================= source files (edit the code here) ================= -->
+<script type="text/plain" id="src-hello">from sense_hat import SenseHat
+
+# This connects your code to the Sense HAT
+sense = SenseHat()
+
+# Scroll Hello world across the LED lights in green
+sense.show_message("Hello world!", text_colour=[0, 255, 0])
+
+# Read the temperature (in degrees Celsius) and scroll it
+temp = sense.get_temperature()
+sense.show_message("Temp: " + str(round(temp, 1)) + " C")
+
+# Read the air pressure (in millibars) and scroll it
+pressure = sense.get_pressure()
+sense.show_message("Pressure: " + str(round(pressure)) + " mb")
+
+# Read the humidity (percent) and scroll it
+humidity = sense.get_humidity()
+sense.show_message("Humidity: " + str(round(humidity)) + " %")
+</script>
+
+<script type="text/plain" id="src-flappy">#!/usr/bin/env python3
+"""
+Flappy Bird on the Raspberry Pi Sense HAT (8x8 LED matrix).
+
+Controls: BREATH. Blow on the Sense HAT to raise the humidity reading and
+the bird rises. Stop blowing and it sinks.
+
+There is no game over. If the bird is inside a pipe, it turns red, and
+"whoops" prints in the terminal. When it gets out of the pipe, it goes
+back to yellow and the game keeps going.
+
+Game speed (pipe scroll rate) comes from the temperature sensor:
+warmer board = faster game.
+"""
+
+import time
+import random
+from collections import deque
+from sense_hat import SenseHat
+
+BLACK = (0, 0, 0)
+BIRD_COLOR = (255, 255, 0)   # yellow
+HIT_COLOR = (255, 0, 0)      # red, shown while the bird is inside a pipe
+PIPE_COLOR = (0, 200, 0)     # green
+BIRD_X = 1
+GAP_SIZE = 3
+
+# Temperature -> tick interval (seconds). Warmer = faster.
+TEMP_MIN, TEMP_MAX = 30.0, 34.0
+TICK_MIN, TICK_MAX = 0.15, 0.5
+
+# Humidity control
+RISE_THRESHOLD = 1.5     # %RH above baseline needed to count as blowing
+FALL_RATE = -0.3         # %RH per second; trend below this = stopped blowing
+TREND_WINDOW = 0.8       # seconds of history used to measure the trend
+SMOOTHING = 0.4          # 0..1, higher = less smoothing of raw readings
+BASELINE_ALPHA = 0.01    # how fast the baseline follows the room
+BIRD_SPEED = 0.5         # rows moved per game tick (up or down)
+SAMPLE_INTERVAL = 0.1    # seconds between humidity readings
+
+
+class FlappyBird:
+    def __init__(self):
+        self.hat = SenseHat()
+        self.hat.clear()
+        first = self.hat.get_humidity()
+        self.baseline = first
+        self.smoothed = first
+        self.history = deque()   # (timestamp, smoothed humidity)
+        self.blowing = False
+
+        self.bird_y = 3.5
+        self.pipes = [{"x": 7, "gap_y": 3}]
+        self.frame = 0
+        self.in_pipe = False
+        self.was_in_pipe = False
+
+    def tick_interval(self):
+        temp = self.hat.get_temperature()
+        clamped = max(TEMP_MIN, min(TEMP_MAX, temp))
+        t = (clamped - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)
+        return TICK_MAX - t * (TICK_MAX - TICK_MIN)
+
+    def sample_humidity(self):
+        """Read the sensor and decide whether the player is blowing."""
+        now = time.time()
+        raw = self.hat.get_humidity()
+        self.smoothed += SMOOTHING * (raw - self.smoothed)
+
+        self.history.append((now, self.smoothed))
+        while self.history and now - self.history[0][0] > TREND_WINDOW:
+            self.history.popleft()
+
+        # Trend in %RH per second over the recent window
+        t0, h0 = self.history[0]
+        elapsed = now - t0
+        trend = (self.smoothed - h0) / elapsed if elapsed >= 0.3 else 0.0
+
+        above = self.smoothed - self.baseline
+        self.blowing = above >= RISE_THRESHOLD and trend > FALL_RATE
+
+        # The baseline follows the room, but only very slowly while the
+        # humidity is elevated so a breath doesn't get absorbed into it.
+        alpha = BASELINE_ALPHA if above < RISE_THRESHOLD else BASELINE_ALPHA / 10
+        self.baseline += alpha * (self.smoothed - self.baseline)
+
+    def update_bird(self):
+        if self.blowing:
+            self.bird_y -= BIRD_SPEED      # up (row 0 is the top)
+        else:
+            self.bird_y += BIRD_SPEED      # down
+        self.bird_y = max(0.0, min(7.0, self.bird_y))
+
+    def bird_is_in_pipe(self):
+        bird_row = round(self.bird_y)
+        for pipe in self.pipes:
+            if pipe["x"] == BIRD_X:
+                if bird_row < pipe["gap_y"] or bird_row >= pipe["gap_y"] + GAP_SIZE:
+                    return True
+        return False
+
+    def step(self):
+        self.update_bird()
+        self.frame += 1
+
+        if self.frame % 6 == 0:
+            for pipe in self.pipes:
+                pipe["x"] -= 1
+            if not self.pipes or self.pipes[-1]["x"] <= 3:
+                self.pipes.append({
+                    "x": 7,
+                    "gap_y": random.randint(0, 8 - GAP_SIZE),
+                })
+            self.pipes = [p for p in self.pipes if p["x"] >= 0]
+
+        self.in_pipe = self.bird_is_in_pipe()
+        if self.in_pipe and not self.was_in_pipe:
+            print("whoops")                # once each time the bird hits a pipe
+        self.was_in_pipe = self.in_pipe
+
+        self.draw()
+
+    def draw(self):
+        pixels = [BLACK] * 64
+
+        for pipe in self.pipes:
+            for y in range(8):
+                in_gap = pipe["gap_y"] <= y < pipe["gap_y"] + GAP_SIZE
+                if not in_gap and 0 <= pipe["x"] < 8:
+                    pixels[y * 8 + pipe["x"]] = PIPE_COLOR
+
+        by = max(0, min(7, round(self.bird_y)))
+        pixels[by * 8 + BIRD_X] = HIT_COLOR if self.in_pipe else BIRD_COLOR
+
+        self.hat.set_pixels(pixels)
+
+    def run(self):
+        # The sensor is sampled every SAMPLE_INTERVAL, independently of the
+        # game tick, so the game reacts to a breath (or its end) sooner.
+        try:
+            next_step = time.time()
+            while True:
+                self.sample_humidity()
+                if time.time() >= next_step:
+                    self.step()
+                    next_step = time.time() + self.tick_interval()
+                time.sleep(SAMPLE_INTERVAL)
+        except KeyboardInterrupt:
+            self.hat.clear()
+
+
+if __name__ == "__main__":
+    FlappyBird().run()
+</script>
+
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var src = function (id) { return $(id).textContent.replace(/^\n/, ""); };
 
   /* ---------- copying ---------- */
   function copyText(text) {
@@ -574,6 +740,22 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
       function () { flash(btn, "Select and copy by hand"); }
     );
   }
+
+  /* ---------- code files ---------- */
+  document.querySelectorAll(".codefile").forEach(function (box) {
+    var code = src(box.dataset.src);
+    var head = document.createElement("header");
+    var name = document.createElement("span"); name.textContent = box.dataset.name;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "copy"; btn.textContent = "Copy code";
+    btn.addEventListener("click", function () { doCopy(btn, code); });
+    head.appendChild(name); head.appendChild(btn);
+    var pre = document.createElement("pre"); pre.tabIndex = 0;
+    pre.setAttribute("aria-label", box.dataset.name + " source code");
+    pre.textContent = code;
+    box.appendChild(head); box.appendChild(pre);
+  });
+
   document.querySelectorAll(".copy[data-copy], .copy[data-copy-el]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var text = btn.dataset.copyEl ? $(btn.dataset.copyEl).textContent : btn.dataset.copy;
@@ -590,7 +772,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   });
 
   /* ---------- checkmarks ---------- */
-  var KEY = "lab8-steps";
+  var KEY = "lab4-steps";
   var boxes = Array.prototype.slice.call(document.querySelectorAll(".tick input"));
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
@@ -619,20 +801,6 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   });
   refresh();
 
-  /* ---------- remember what was typed (this browser only) ---------- */
-  var NOTES = "lab8-notes";
-  var fields = Array.prototype.slice.call(document.querySelectorAll("[data-save]"));
-  var notes = {};
-  try { notes = JSON.parse(localStorage.getItem(NOTES)) || {}; } catch (e) { notes = {}; }
-  function saveNotes() {
-    fields.forEach(function (f) { notes[f.id] = f.value; });
-    try { localStorage.setItem(NOTES, JSON.stringify(notes)); } catch (e) {}
-  }
-  fields.forEach(function (f) {
-    if (typeof notes[f.id] === "string") f.value = notes[f.id];
-    f.addEventListener("input", saveNotes);
-  });
-
   /* ---------- rail: where am I ---------- */
   if ("IntersectionObserver" in window) {
     var links = {};
@@ -647,67 +815,66 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
     document.querySelectorAll("main > section").forEach(function (s) { io.observe(s); });
   }
 
-  /* ---------- prompt builders ---------- */
-  function val(id) { return $(id).value.trim(); }
-
-  $("usePlan").addEventListener("click", function () {
-    var plan = ["q-build", "q-sense", "q-do"].map(val);
-    if (!plan.some(Boolean)) { $("msgPlan").textContent = "Answer the Step 2 questions first."; return; }
-    if (val("p-proj")) { $("msgPlan").textContent = "The box already has text. Clear it first."; return; }
-    var lines = [];
-    if (plan[0]) lines.push(plan[0]);
-    if (plan[1]) lines.push("It should respond to: " + plan[1]);
-    if (plan[2]) lines.push("When that happens: " + plan[2]);
-    $("p-proj").value = lines.join("\n");
-    $("msgPlan").textContent = "Added. Now rewrite it in your own words.";
-    saveNotes();
-  });
-
+  /* ---------- prompt builder ---------- */
   $("copyPrompt1").addEventListener("click", function () {
-    var role = val("p-role"), proj = val("p-proj"), led = val("p-led");
-    if (!role || !proj) { $("msg1").textContent = "Fill in the role and the project first."; return; }
-    $("msg1").textContent = led ? "" : "Copied without an LED board part. Did you mean to skip it?";
-    var parts = [role, proj];
-    if (led) parts.push(led);
-    parts.push("Please give me the complete code as one Python (.py) file.");
-    doCopy(this, parts.join("\n\n"));
-  });
-
-  $("copyPrompt2").addEventListener("click", function () {
-    var goal = val("f-goal"), now = val("f-now"), err = val("f-err");
-    if (!goal || !now) { $("msg2").textContent = "Fill in the first two boxes first."; return; }
-    $("msg2").textContent = "";
-    var text = "Thanks! I ran the code. Here is what I am trying to do: " + goal +
-      "\n\nHere is what is happening right now: " + now;
-    if (err) text += "\n\nThis is the error message from the terminal:\n" + err;
-    text += "\n\nCan you fix that? Please give me the complete updated code again as one Python (.py) file.";
+    var parts = ["p-sit", "p-out", "p-exp"].map(function (id) { return $(id).value.trim(); });
+    if (!parts[0] || !parts[1]) {
+      $("msg1").textContent = "Fill in the first two boxes first.";
+      return;
+    }
+    $("msg1").textContent = "";
+    var text = parts.filter(Boolean).join("\n\n") + "\n\nHere is my code:\n\n" + src("src-flappy");
     doCopy(this, text);
   });
+  $("copyPrompt2").addEventListener("click", function () {
+    var what = $("p-fix").value.trim().replace(/[.\s]+$/, "");
+    if (!what) { $("msg2").textContent = "Say what happened first."; return; }
+    $("msg2").textContent = "";
+    doCopy(this, "Thanks! I ran the code and " + what + ". Can you fix that? Please give me the complete updated code again.");
+  });
 
-  /* ---------- LED matrix: example pictures ---------- */
-  var PICS = [
-    ["A face that changes with the room", [
-      "..bbbb..", ".b....b.", "b.b..b.b", "b......b", "b.b..b.b", "b..bb..b", ".b....b.", "..bbbb.."]],
-    ["An arrow that points the way you tilt", [
-      "...pp...", "..pppp..", ".pppppp.", "pppppppp", "...pp...", "...pp...", "...pp...", "...pp..."]],
-    ["Bars that rise with the temperature", [
-      ".......h", "......hh", ".....bhh", "....bbhh", "...pbbhh", "..ppbbhh", ".uppbbhh", "uuppbbhh"]],
-    ["A picture when you press the joystick", [
-      "........", ".hh..hh.", "hhhhhhhh", "hhhhhhhh", ".hhhhhh.", "..hhhh..", "...hh...", "........"]]
-  ];
-  var cells = [], matrix = $("matrix"), status = $("hatStatus"), pic = 0;
+  /* ---------- LED matrix preview (same rules as flappy_bird.py) ---------- */
+  var BIRD_X = 1, GAP = 3, SPEED = 0.5, TICK = 140, SCROLL_EVERY = 5;
+  var cells = [];
+  var matrix = $("matrix");
   for (var i = 0; i < 64; i++) { var c = document.createElement("i"); matrix.appendChild(c); cells.push(c); }
-  function show(n) {
-    var rows = PICS[n][1];
-    for (var k = 0; k < 64; k++) {
-      var ch = rows[Math.floor(k / 8)].charAt(k % 8);
-      cells[k].className = ch === "." ? "" : ch;
-    }
-    status.textContent = "Your program could show: " + PICS[n][0].charAt(0).toLowerCase() + PICS[n][0].slice(1) + ".";
-  }
-  show(0);
+
+  var bird = 3.5, pipes = [{ x: 7, gap: 3 }], frame = 0;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!calm) setInterval(function () { pic = (pic + 1) % PICS.length; show(pic); }, 2600);
+
+  function inPipe() {
+    var row = Math.round(bird);
+    return pipes.some(function (p) { return p.x === BIRD_X && (row < p.gap || row >= p.gap + GAP); });
+  }
+  function draw() {
+    var px = new Array(64).fill("");
+    pipes.forEach(function (p) {
+      for (var y = 0; y < 8; y++) {
+        if (!(y >= p.gap && y < p.gap + GAP) && p.x >= 0 && p.x < 8) px[y * 8 + p.x] = "p";
+      }
+    });
+    var by = Math.max(0, Math.min(7, Math.round(bird)));
+    px[by * 8 + BIRD_X] = inPipe() ? "h" : "b";
+    for (var k = 0; k < 64; k++) if (cells[k].className !== px[k]) cells[k].className = px[k];
+  }
+  function step() {
+    var next = pipes.filter(function (p) { return p.x >= BIRD_X; })[0];
+    var rising = next ? bird > next.gap + 1 : bird > 3.5;
+    bird += rising ? -SPEED : SPEED;
+    bird = Math.max(0, Math.min(7, bird));
+    frame++;
+    if (frame % SCROLL_EVERY === 0) {
+      pipes.forEach(function (p) { p.x -= 1; });
+      if (!pipes.length || pipes[pipes.length - 1].x <= 3) {
+        pipes.push({ x: 7, gap: Math.floor(Math.random() * (8 - GAP + 1)) });
+      }
+      pipes = pipes.filter(function (p) { return p.x >= 0; });
+    }
+    draw();
+  }
+
+  draw();
+  if (!calm) setInterval(step, TICK);
 })();
 </script>
 </body>
